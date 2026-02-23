@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Красная книга: Голос природы</title>
+    <style>
+        :root {
+            --primary-bg: #f0f9ff;
+            --accent-orange: #ff9800;
+            --accent-blue: #03a9f4;
+            --correct-green: #4caf50;
+            --wrong-red: #f44336;
+            --card-white: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--primary-bg);
+            color: #333;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 850px;
+            width: 100%;
+            background: var(--card-white);
+            padding: 30px;
+            border-radius: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+
+        h1 { color: #2e7d32; text-align: center; border-bottom: 3px solid var(--accent-orange); display: inline-block; width: 100%; padding-bottom: 10px; }
+        h2 { color: #0277bd; margin-top: 40px; font-size: 1.4rem; }
+        
+        .drop-zone {
+            min-height: 45px;
+            min-width: 150px;
+            border: 2px dashed #bbb;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin: 5px;
+            border-radius: 12px;
+            background: #fdfdfd;
+            transition: all 0.3s;
+            vertical-align: middle;
+        }
+
+        .draggable {
+            padding: 10px 18px;
+            background: var(--accent-blue);
+            color: white;
+            border-radius: 10px;
+            cursor: grab;
+            display: inline-block;
+            margin: 5px;
+            font-weight: bold;
+            touch-action: none;
+        }
+
+        .correct { background-color: var(--correct-green) !important; color: white; border-color: var(--correct-green); pointer-events: none; }
+        .wrong { border-color: var(--wrong-red) !important; background-color: #ffebee; }
+        
+        .shake { animation: shake 0.5s; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+
+        .audio-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #f1f8e9;
+            border-radius: 15px;
+        }
+
+        .play-btn {
+            background: #4caf50;
+            border: none;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 0 #388e3c;
+        }
+
+        .play-btn:active { box-shadow: none; transform: translateY(2px); }
+
+        #download-btn {
+            margin: 50px auto;
+            display: block;
+            background: #455a64;
+            color: white;
+            padding: 15px 40px;
+            border-radius: 30px;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+
+        .bank {
+            background: #eee;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🦉 Голос Природы</h1>
+
+    <h2>🎧 Задание: Послушай и определи, чей это голос</h2>
+    <p>Нажми на кнопку 🔊, послушай звук и перетащи название животного в рамку.</p>
+    
+    <div class="bank" id="sound-bank">
+        <div class="draggable" draggable="true" data-id="olen">Благородный олень</div>
+        <div class="draggable" draggable="true" data-id="kot">Лесной кот</div>
+        <div class="draggable" draggable="true" data-id="ptica">Сизоворонка</div>
+        <div class="draggable" draggable="true" data-id="zhuk">Жук-олень</div>
+        <div class="draggable" draggable="true" data-id="norka">Европейская норка</div>
+    </div>
+
+    <div class="audio-exercises">
+        <div class="audio-row">
+            <button class="play-btn" onclick="playSound('olen')">🔊</button>
+            <span>Кто это ревёт?</span>
+            <div class="drop-zone" data-id="olen"></div>
+        </div>
+        <div class="audio-row">
+            <button class="play-btn" onclick="playSound('kot')">🔊</button>
+            <span>Грозное шипение:</span>
+            <div class="drop-zone" data-id="kot"></div>
+        </div>
+        <div class="audio-row">
+            <button class="play-btn" onclick="playSound('ptica')">🔊</button>
+            <span>Крик бирюзовой птицы:</span>
+            <div class="drop-zone" data-id="ptica"></div>
+        </div>
+        <div class="audio-row">
+            <button class="play-btn" onclick="playSound('zhuk')">🔊</button>
+            <span>Жужжание в дубраве:</span>
+            <div class="drop-zone" data-id="zhuk"></div>
+        </div>
+        <div class="audio-row">
+            <button class="play-btn" onclick="playSound('norka')">🔊</button>
+            <span>Писк у реки:</span>
+            <div class="drop-zone" data-id="norka"></div>
+        </div>
+    </div>
+
+    
+    </div>
+
+<script>
+    let draggedElement = null;
+
+    // Звуки
+    function playSound(name) {
+        const audio = new Audio(`${name}.mp3`);
+        audio.play().catch(() => alert(`Добавь файл ${name}.mp3 в папку!`));
+    }
+
+    // Drag and Drop логика
+    document.querySelectorAll('.draggable').forEach(el => {
+        el.addEventListener('dragstart', e => {
+            draggedElement = e.target;
+            e.dataTransfer.setData('text', e.target.getAttribute('data-id'));
+        });
+    });
+
+    document.querySelectorAll('.drop-zone').forEach(zone => {
+        zone.addEventListener('dragover', e => e.preventDefault());
+        zone.addEventListener('drop', e => {
+            e.preventDefault();
+            const data = e.dataTransfer.getData('text');
+            const targetId = zone.getAttribute('data-id');
+
+            if (data === targetId) {
+                zone.classList.add('correct');
+                zone.textContent = draggedElement.textContent;
+                draggedElement.style.visibility = 'hidden';
+            } else {
+                zone.classList.add('wrong', 'shake');
+                setTimeout(() => zone.classList.remove('wrong', 'shake'), 1000);
+            }
+        });
+    });
+
+    function checkInput(id, correctVal) {
+        const input = document.getElementById(id);
+        if (input.value.toLowerCase().includes(correctVal)) {
+            input.style.backgroundColor = '#c8e6c9';
+        } else {
+            input.classList.add('shake');
+            input.style.backgroundColor = '#ffcdd2';
+            setTimeout(() => input.classList.remove('shake'), 500);
+        }
+    }
+
+    function downloadPage() {
+        const htmlContent = document.documentElement.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'urok_priroda_moldova.html';
+        a.click();
+    }
+</script>
+</body>
+</html>
